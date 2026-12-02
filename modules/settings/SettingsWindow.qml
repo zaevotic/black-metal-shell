@@ -99,6 +99,7 @@ Scope {
                 bioInput.focus = false
                 wifiPassInput.focus = false
                 weatherLocInput.focus = false
+                bdayInput.focus = false
                 SystemInfoService.stopBtScan()
                 SystemInfoService.wifiNeedPasswordSsid = ""
                 SystemInfoService.wifiStatusMsg = ""
@@ -2734,6 +2735,145 @@ Scope {
                                                 text: "Open Dock"
                                                 accentStyle: true
                                                 onClicked: ShellState.toggleExclusive("dashboardOpen")
+                                            }
+                                        }
+                                    }
+                                }
+
+                                GroupLabel { text: "LIVE DESKTOP WIDGETS" }
+
+                                SettingCard {
+                                    height: deskWCol.implicitHeight + 24
+
+                                    Column {
+                                        id: deskWCol
+                                        x: 16; y: 12
+                                        width: parent.width - 32
+                                        spacing: 8
+
+                                        ToggleRow {
+                                            icon: "\udb81\udd70"
+                                            title: "Desktop Widgets Layer"
+                                            subtitle: "Live elements rendered directly over your wallpaper"
+                                            checked: Config.widgetsEnabled
+                                            onToggled: { Config.widgetsEnabled = !Config.widgetsEnabled; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb80\udd50"
+                                            title: "Greeting & Clock"
+                                            subtitle: "Time-of-day greeting, display name, and live date"
+                                            checked: Config.widgetGreeting
+                                            onToggled: { Config.widgetGreeting = !Config.widgetGreeting; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb82\udce6"
+                                            title: "Memory Vault Graph"
+                                            subtitle: VaultService.found
+                                                ? (VaultService.noteCount + " notes · " + VaultService.vaultPath.split("/").pop())
+                                                : "Obsidian constellation & latest recalled note"
+                                            checked: Config.widgetVault
+                                            onToggled: { Config.widgetVault = !Config.widgetVault; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb81\udf5a"
+                                            title: "Synced Lyrics"
+                                            subtitle: "Playback-synced LRC lines via lrclib.net while media plays"
+                                            checked: Config.widgetLyrics
+                                            onToggled: { Config.widgetLyrics = !Config.widgetLyrics; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb81\udc1f"
+                                            title: "Countdown Rings"
+                                            subtitle: "Day, Week, Month, and Birthday circular progress arcs"
+                                            checked: Config.widgetCountdowns
+                                            onToggled: { Config.widgetCountdowns = !Config.widgetCountdowns; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb81\udcc5"
+                                            title: "System 60s Waveform"
+                                            subtitle: "Rolling 60-second CPU, RAM, and Temperature spline chart"
+                                            checked: Config.widgetSystem
+                                            onToggled: { Config.widgetSystem = !Config.widgetSystem; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        // Birthday Date Input (MM-DD)
+                                        Item {
+                                            width: parent.width
+                                            height: 36
+
+                                            Column {
+                                                anchors.left: parent.left
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 1
+                                                Text { text: "Birthday Date (MM-DD)"; color: Theme.fg; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true }
+                                                Text { text: "Shown on the 4th Countdown Ring"; color: Theme.fgDim; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                            }
+
+                                            Row {
+                                                anchors.right: parent.right
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 8
+
+                                                Rectangle {
+                                                    width: 96; height: 32; radius: 7
+                                                    color: Theme.bg
+                                                    border.color: bdayInput.activeFocus ? Theme.accentHi : Theme.borderSubtle
+                                                    border.width: 1
+
+                                                    Text {
+                                                        anchors.centerIn: parent
+                                                        visible: bdayInput.text.length === 0
+                                                        text: "MM-DD"
+                                                        color: Theme.fgDim
+                                                        font.family: Theme.fontMono
+                                                        font.pixelSize: 11
+                                                        opacity: 0.6
+                                                    }
+
+                                                    TextInput {
+                                                        id: bdayInput
+                                                        anchors.fill: parent
+                                                        horizontalAlignment: TextInput.AlignHCenter
+                                                        verticalAlignment: TextInput.AlignVCenter
+                                                        text: Config.widgetBirthday
+                                                        color: Theme.fg
+                                                        selectionColor: Theme.accentBg
+                                                        selectedTextColor: Theme.accentHi
+                                                        font.family: Theme.fontMono
+                                                        font.pixelSize: 12
+                                                        clip: true
+                                                        onAccepted: {
+                                                            Config.widgetBirthday = text.trim()
+                                                            Config.save()
+                                                        }
+                                                    }
+                                                }
+
+                                                HudPill {
+                                                    text: "Save"
+                                                    accentStyle: true
+                                                    onClicked: {
+                                                        Config.widgetBirthday = bdayInput.text.trim()
+                                                        Config.save()
+                                                    }
+                                                }
                                             }
                                         }
                                     }

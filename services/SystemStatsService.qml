@@ -20,6 +20,11 @@ Singleton {
     property int gpuTemp: 0
     property string uptimeStr: ""
 
+    // 60-second rolling history (30 samples at 2s interval) for Desktop System Graph
+    property var cpuHistory: []
+    property var ramHistory: []
+    property var tempHistory: []
+
     property real _prevIdle: 0
     property real _prevTotal: 0
 
@@ -86,14 +91,24 @@ Singleton {
                     root.gpuPercent = parseInt(g[0], 10) || 0
                     root.gpuTemp = parseInt(g[1], 10) || 0
                 }
+
+                // Append to 30-point (60s) rolling history
+                const pushSample = (arr, v) => {
+                    const next = (arr || []).slice(-29)
+                    next.push(v)
+                    return next
+                }
+                root.cpuHistory = pushSample(root.cpuHistory, root.cpuPercent)
+                root.ramHistory = pushSample(root.ramHistory, root.ramPercent)
+                root.tempHistory = pushSample(root.tempHistory, root.cpuTemp > 0 ? root.cpuTemp : root.gpuTemp)
             }
         }
     }
 
-    // Poll while Command Dock or Settings is open — zero idle overhead
+    // Poll while Command Dock, Settings, or Desktop System Widget is active
     Timer {
         interval: 2000
-        running: ShellState.dashboardOpen || ShellState.settingsOpen
+        running: ShellState.dashboardOpen || ShellState.settingsOpen || (Config.widgetsEnabled && Config.widgetSystem)
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()

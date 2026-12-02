@@ -15,6 +15,7 @@ import qs.modules.controlcenter
 import qs.modules.notifications
 import qs.modules.settings
 import qs.modules.power
+import qs.modules.widgets
 
 ShellRoot {
     id: root
@@ -34,12 +35,19 @@ ShellRoot {
         void WallpaperService
         void NotificationService
         void SystemStatsService
+        void LyricsService
+        void VaultService
     }
 
     // Per-monitor surfaces
     Variants {
         model: Quickshell.screens
         WallpaperFxOverlay {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+        DesktopWidgets {}
     }
 
     Variants {

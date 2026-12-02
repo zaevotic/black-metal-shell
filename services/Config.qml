@@ -46,12 +46,24 @@ Singleton {
     property bool   osdEnabled: true
     property bool   dndEnabled: false
 
+    // Live Desktop Widgets
+    property bool   widgetsEnabled: true
+    property bool   widgetGreeting: true
+    property bool   widgetVault: true
+    property bool   widgetLyrics: true
+    property bool   widgetCountdowns: true
+    property bool   widgetSystem: true
+    property string widgetBirthday: ""                  // "MM-DD" (e.g. "07-14")
+    property string obsidianVaultPath: ""               // empty = auto-detect from Obsidian config
+
     // Live Wallpaper Overlay / FX settings
     property real   wpFxBlur: 0.0                       // 0.0 .. 1.0
     property real   wpFxDim: 0.0                        // 0.0 .. 0.85
     property real   wpFxContrast: 0.0                   // -0.5 .. 0.8
     property real   wpFxSaturation: 0.0                 // -1.0 .. 0.8
-    property real   wpFxTint: 0.0                       // 0.0 .. 0.6 (uses active Theme.accent)
+    property real   wpFxBrightness: 0.0                 // -0.5 .. 0.5
+    property real   wpFxTint: 0.0                       // 0.0 .. 1.0
+    property real   wpFxHue: -1.0                       // -1.0 = theme accent, 0.0 .. 1.0 = custom HSL hue
     property real   wpFxVignette: 0.0                   // 0.0 .. 1.0
     property real   wpFxScanlines: 0.0                  // 0.0 .. 1.0
     property string wpFxGlitch: "off"                   // "off" | "subtle" | "heavy"
@@ -61,6 +73,7 @@ Singleton {
         wpFxBlur > 0.005 ||
         Math.abs(wpFxContrast) > 0.005 ||
         Math.abs(wpFxSaturation) > 0.005 ||
+        Math.abs(wpFxBrightness) > 0.005 ||
         wpFxTint > 0.005 ||
         wpFxGlitch !== "off"
     )
@@ -74,19 +87,19 @@ Singleton {
     function applyWallpaperFxPreset(presetId) {
         if (presetId === "clean") {
             wpFxBlur = 0.0; wpFxDim = 0.0; wpFxContrast = 0.0; wpFxSaturation = 0.0
-            wpFxTint = 0.0; wpFxVignette = 0.0; wpFxScanlines = 0.0; wpFxGlitch = "off"
+            wpFxBrightness = 0.0; wpFxTint = 0.0; wpFxHue = -1.0; wpFxVignette = 0.0; wpFxScanlines = 0.0; wpFxGlitch = "off"
         } else if (presetId === "noir") {
             wpFxBlur = 0.0; wpFxDim = 0.28; wpFxContrast = 0.28; wpFxSaturation = -1.0
-            wpFxTint = 0.0; wpFxVignette = 0.58; wpFxScanlines = 0.0; wpFxGlitch = "off"
+            wpFxBrightness = 0.0; wpFxTint = 0.0; wpFxHue = -1.0; wpFxVignette = 0.58; wpFxScanlines = 0.0; wpFxGlitch = "off"
         } else if (presetId === "frosted") {
             wpFxBlur = 0.45; wpFxDim = 0.24; wpFxContrast = 0.06; wpFxSaturation = -0.15
-            wpFxTint = 0.0; wpFxVignette = 0.38; wpFxScanlines = 0.0; wpFxGlitch = "off"
+            wpFxBrightness = 0.0; wpFxTint = 0.0; wpFxHue = -1.0; wpFxVignette = 0.38; wpFxScanlines = 0.0; wpFxGlitch = "off"
         } else if (presetId === "rose") {
             wpFxBlur = 0.08; wpFxDim = 0.22; wpFxContrast = 0.14; wpFxSaturation = -0.55
-            wpFxTint = 0.28; wpFxVignette = 0.48; wpFxScanlines = 0.0; wpFxGlitch = "off"
+            wpFxBrightness = 0.0; wpFxTint = 0.28; wpFxHue = -1.0; wpFxVignette = 0.48; wpFxScanlines = 0.0; wpFxGlitch = "off"
         } else if (presetId === "glitch") {
             wpFxBlur = 0.0; wpFxDim = 0.16; wpFxContrast = 0.22; wpFxSaturation = -0.20
-            wpFxTint = 0.10; wpFxVignette = 0.52; wpFxScanlines = 0.48; wpFxGlitch = "subtle"
+            wpFxBrightness = 0.0; wpFxTint = 0.10; wpFxHue = -1.0; wpFxVignette = 0.52; wpFxScanlines = 0.48; wpFxGlitch = "subtle"
         }
         wpFxPreset = presetId
         save()
@@ -145,11 +158,21 @@ Singleton {
             showVisualizer: root.showVisualizer,
             osdEnabled: root.osdEnabled,
             dndEnabled: root.dndEnabled,
+            widgetsEnabled: root.widgetsEnabled,
+            widgetGreeting: root.widgetGreeting,
+            widgetVault: root.widgetVault,
+            widgetLyrics: root.widgetLyrics,
+            widgetCountdowns: root.widgetCountdowns,
+            widgetSystem: root.widgetSystem,
+            widgetBirthday: root.widgetBirthday,
+            obsidianVaultPath: root.obsidianVaultPath,
             wpFxBlur: root.wpFxBlur,
             wpFxDim: root.wpFxDim,
             wpFxContrast: root.wpFxContrast,
             wpFxSaturation: root.wpFxSaturation,
+            wpFxBrightness: root.wpFxBrightness,
             wpFxTint: root.wpFxTint,
+            wpFxHue: root.wpFxHue,
             wpFxVignette: root.wpFxVignette,
             wpFxScanlines: root.wpFxScanlines,
             wpFxGlitch: root.wpFxGlitch,
@@ -207,11 +230,21 @@ Singleton {
                 if (d.showVisualizer !== undefined) root.showVisualizer = !!d.showVisualizer
                 if (d.osdEnabled !== undefined) root.osdEnabled = !!d.osdEnabled
                 if (d.dndEnabled !== undefined) root.dndEnabled = !!d.dndEnabled
+                if (d.widgetsEnabled !== undefined) root.widgetsEnabled = !!d.widgetsEnabled
+                if (d.widgetGreeting !== undefined) root.widgetGreeting = !!d.widgetGreeting
+                if (d.widgetVault !== undefined) root.widgetVault = !!d.widgetVault
+                if (d.widgetLyrics !== undefined) root.widgetLyrics = !!d.widgetLyrics
+                if (d.widgetCountdowns !== undefined) root.widgetCountdowns = !!d.widgetCountdowns
+                if (d.widgetSystem !== undefined) root.widgetSystem = !!d.widgetSystem
+                if (d.widgetBirthday !== undefined) root.widgetBirthday = String(d.widgetBirthday)
+                if (d.obsidianVaultPath !== undefined) root.obsidianVaultPath = root.expandPath(String(d.obsidianVaultPath))
                 if (d.wpFxBlur !== undefined) root.wpFxBlur = Math.max(0, Math.min(1, Number(d.wpFxBlur) || 0))
                 if (d.wpFxDim !== undefined) root.wpFxDim = Math.max(0, Math.min(0.85, Number(d.wpFxDim) || 0))
                 if (d.wpFxContrast !== undefined) root.wpFxContrast = Math.max(-0.5, Math.min(0.8, Number(d.wpFxContrast) || 0))
                 if (d.wpFxSaturation !== undefined) root.wpFxSaturation = Math.max(-1.0, Math.min(0.8, Number(d.wpFxSaturation) || 0))
-                if (d.wpFxTint !== undefined) root.wpFxTint = Math.max(0, Math.min(0.6, Number(d.wpFxTint) || 0))
+                if (d.wpFxBrightness !== undefined) root.wpFxBrightness = Math.max(-0.5, Math.min(0.5, Number(d.wpFxBrightness) || 0))
+                if (d.wpFxTint !== undefined) root.wpFxTint = Math.max(0, Math.min(1.0, Number(d.wpFxTint) || 0))
+                if (d.wpFxHue !== undefined) root.wpFxHue = Number(d.wpFxHue)
                 if (d.wpFxVignette !== undefined) root.wpFxVignette = Math.max(0, Math.min(1, Number(d.wpFxVignette) || 0))
                 if (d.wpFxScanlines !== undefined) root.wpFxScanlines = Math.max(0, Math.min(1, Number(d.wpFxScanlines) || 0))
                 if (d.wpFxGlitch !== undefined) root.wpFxGlitch = String(d.wpFxGlitch)
