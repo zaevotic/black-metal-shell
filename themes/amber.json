@@ -1,0 +1,23 @@
+{
+  "name": "amber",
+  "label": "Amber (Ember Ash)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#090807",
+    "surface": "#13110F",
+    "surface_alt": "#1C1915",
+    "surface_hover": "#26211C",
+    "border_subtle": "#342D26",
+    "border": "#54483C",
+    "fg": "#E0DCD6",
+    "fg_muted": "#C7BEB4",
+    "fg_dim": "#998E82",
+    "accent": "#C4884E",
+    "accent_hi": "#DDA46A",
+    "accent_soft": "#9E6E3F",
+    "accent_bg": "#261B12",
+    "urgent": "#E06C75",
+    "ok": "#8FA89B",
+    "warn": "#DDA46A"
+  }
+}

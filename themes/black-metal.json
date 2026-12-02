@@ -1,0 +1,23 @@
+{
+  "name": "black-metal",
+  "label": "Black Metal (Dusty Rose)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#08090A",
+    "surface": "#111216",
+    "surface_alt": "#181A20",
+    "surface_hover": "#20232B",
+    "border_subtle": "#2D3139",
+    "border": "#484E5A",
+    "fg": "#DADBDC",
+    "fg_muted": "#C2C8D2",
+    "fg_dim": "#949CA8",
+    "accent": "#BE5A66",
+    "accent_hi": "#D47A86",
+    "accent_soft": "#A45C66",
+    "accent_bg": "#24161A",
+    "urgent": "#E06C75",
+    "ok": "#8FA89B",
+    "warn": "#C9A574"
+  }
+}

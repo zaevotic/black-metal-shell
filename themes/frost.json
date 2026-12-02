@@ -1,0 +1,23 @@
+{
+  "name": "frost",
+  "label": "Frost (Glacial Slate)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#08090B",
+    "surface": "#101318",
+    "surface_alt": "#161B22",
+    "surface_hover": "#1E2530",
+    "border_subtle": "#28313E",
+    "border": "#425064",
+    "fg": "#DCE1E8",
+    "fg_muted": "#BAC4D2",
+    "fg_dim": "#8794A6",
+    "accent": "#6A99B5",
+    "accent_hi": "#8AB8D4",
+    "accent_soft": "#547B94",
+    "accent_bg": "#152028",
+    "urgent": "#E06C75",
+    "ok": "#8FA89B",
+    "warn": "#C9A574"
+  }
+}

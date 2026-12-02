@@ -1,0 +1,23 @@
+{
+  "name": "violet",
+  "label": "Violet (Nocturne)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#08080B",
+    "surface": "#111017",
+    "surface_alt": "#191722",
+    "surface_hover": "#221F2E",
+    "border_subtle": "#2E2A3D",
+    "border": "#4C4563",
+    "fg": "#DDDCE4",
+    "fg_muted": "#C0BCD0",
+    "fg_dim": "#8E89A3",
+    "accent": "#8F6CB8",
+    "accent_hi": "#AD8CD6",
+    "accent_soft": "#745796",
+    "accent_bg": "#1E1629",
+    "urgent": "#E06C75",
+    "ok": "#8FA89B",
+    "warn": "#C9A574"
+  }
+}

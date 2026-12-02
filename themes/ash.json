@@ -1,0 +1,23 @@
+{
+  "name": "ash",
+  "label": "Ash (Monochrome)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#08090A",
+    "surface": "#111215",
+    "surface_alt": "#181A1E",
+    "surface_hover": "#22252B",
+    "border_subtle": "#2A2D33",
+    "border": "#464B55",
+    "fg": "#E2E4E8",
+    "fg_muted": "#B8BEC8",
+    "fg_dim": "#858C97",
+    "accent": "#A6AFBC",
+    "accent_hi": "#CFD6E0",
+    "accent_soft": "#7E8794",
+    "accent_bg": "#1D2026",
+    "urgent": "#C96D75",
+    "ok": "#95A89D",
+    "warn": "#BEB08A"
+  }
+}

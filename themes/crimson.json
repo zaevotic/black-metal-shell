@@ -1,0 +1,23 @@
+{
+  "name": "crimson",
+  "label": "Crimson (Deep Blood)",
+  "mode": "dark",
+  "colors": {
+    "bg": "#070708",
+    "surface": "#110F11",
+    "surface_alt": "#191518",
+    "surface_hover": "#241D21",
+    "border_subtle": "#2F262A",
+    "border": "#4D3D43",
+    "fg": "#DEDCDD",
+    "fg_muted": "#C2B8BC",
+    "fg_dim": "#8F8287",
+    "accent": "#B23A48",
+    "accent_hi": "#D15866",
+    "accent_soft": "#8C2F39",
+    "accent_bg": "#261216",
+    "urgent": "#E05A66",
+    "ok": "#8AA394",
+    "warn": "#C49A6C"
+  }
+}
