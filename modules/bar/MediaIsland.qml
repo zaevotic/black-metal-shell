@@ -18,7 +18,13 @@ PanelWindow {
     property bool notchReady: false
     readonly property bool hiddenByFullscreen: !notchReady || (!expanded && NiriService.isFullscreenOnOutput(outputName))
 
-    Component.onCompleted: notchReady = true
+    Timer {
+        id: notchEnterTimer
+        interval: 180
+        running: true
+        repeat: false
+        onTriggered: notchWin.notchReady = true
+    }
 
     property int activeTab: 0    // 0 = Overview, 1 = Media, 2 = Performance
     property int monthOffset: 0
@@ -303,8 +309,8 @@ PanelWindow {
         height: notchWin.bodyH
         opacity: notchWin.hiddenByFullscreen ? 0.0 : 1.0
 
-        Behavior on y       { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 210; easing.type: Easing.OutCubic } }
+        Behavior on y       { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
         Behavior on width   { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
         Behavior on height  { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 

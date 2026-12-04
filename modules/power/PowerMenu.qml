@@ -137,7 +137,11 @@ Scope {
             armedIndex = -1
             armResetTimer.stop()
             ShellState.powerMenuOpen = false
-            Quickshell.execDetached(a.cmd)
+            if (a.label === "LOCK") {
+                ShellState.lockScreen()
+            } else {
+                Quickshell.execDetached(a.cmd)
+            }
         }
 
         // Transparent click-outside catcher

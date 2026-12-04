@@ -103,6 +103,7 @@ Scope {
                 SystemInfoService.stopBtScan()
                 SystemInfoService.wifiNeedPasswordSsid = ""
                 SystemInfoService.wifiStatusMsg = ""
+                WeatherService.clearSuggestions()
             }
         }
 
@@ -113,6 +114,8 @@ Scope {
                 if (SystemInfoService.wifiNeedPasswordSsid.length > 0) {
                     SystemInfoService.wifiNeedPasswordSsid = ""
                     wifiPassInput.text = ""
+                } else if (WeatherService.locationSuggestions.length > 0 || WeatherService.searchingLocations) {
+                    WeatherService.clearSuggestions()
                 } else {
                     ShellState.settingsOpen = false
                 }
@@ -729,6 +732,16 @@ Scope {
                                 }
 
                                 NavItem {
+                                    tabId: "lockscreen"
+                                    icon: "\udb80\udf3e"
+                                    title: "Lock Screen"
+                                    subtitle: {
+                                        const names = { swiss: "Swiss Hairline", rail: "Open Stage + Rail", landscape: "Landscape 12-Col", hud: "HUD Perimeter" }
+                                        return (names[Config.lockLayout] || "Swiss Hairline") + " · " + (Config.lockBackdrop === "wallpaper" ? "Wallpaper" : "Live Blur")
+                                    }
+                                }
+
+                                NavItem {
                                     tabId: "weather"
                                     icon: WeatherService.icon
                                     title: "Weather"
@@ -805,6 +818,7 @@ Scope {
                                 if (setWin.activeTab === "appearance")    return pageAppearance.implicitHeight
                                 if (setWin.activeTab === "wallpapers")    return pageWallpapers.implicitHeight
                                 if (setWin.activeTab === "widgets")       return pageWidgets.implicitHeight
+                                if (setWin.activeTab === "lockscreen")    return pageLockscreen.implicitHeight
                                 if (setWin.activeTab === "weather")       return pageWeather.implicitHeight
                                 if (setWin.activeTab === "about")         return pageAbout.implicitHeight
                                 return 400
@@ -2881,6 +2895,354 @@ Scope {
                             }
 
                             // =====================================================
+                            // 7A-2. LOCK SCREEN SECTION
+                            // =====================================================
+                            Column {
+                                id: pageLockscreen
+                                visible: setWin.activeTab === "lockscreen"
+                                x: 28; y: 24
+                                width: contentFlick.innerW
+                                spacing: 14
+
+                                SectionHeader {
+                                    kicker: "PERSONALIZATION"
+                                    title: "Lock Screen"
+                                    subtitle: "Choose layout presets, backdrop blur, and privacy modules for your session locker"
+                                }
+
+                                GroupLabel { text: "LAYOUT PRESET" }
+
+                                SettingCard {
+                                    height: lockLayoutCol.implicitHeight + 28
+
+                                    Column {
+                                        id: lockLayoutCol
+                                        x: 16; y: 14
+                                        width: parent.width - 32
+                                        spacing: 12
+
+                                        Grid {
+                                            id: lockGrid
+                                            width: parent.width
+                                            columns: 2
+                                            columnSpacing: 10
+                                            rowSpacing: 10
+
+                                            Repeater {
+                                                model: [
+                                                    { id: "swiss", name: "Swiss Hairline", sub: "Unified monolith split by 1px grid rules" },
+                                                    { id: "rail", name: "Open Stage + Rail", sub: "Full wallpaper stage & docked right rail" },
+                                                    { id: "landscape", name: "Landscape 12-Col", sub: "Horizontal hero over wide media deck" },
+                                                    { id: "hud", name: "HUD Perimeter", sub: "Floating center auth & 4 corner modules" }
+                                                ]
+                                                delegate: Rectangle {
+                                                    id: llCard
+                                                    required property var modelData
+                                                    readonly property bool act: Config.lockLayout === modelData.id
+                                                    width: (lockGrid.width - lockGrid.columnSpacing) / 2
+                                                    height: 88
+                                                    radius: 10
+                                                    color: act ? Theme.accentBg : (llMa.containsMouse ? Theme.surfaceHover : Theme.bg)
+                                                    border.color: act ? Theme.accentHi : (llMa.containsMouse ? Theme.border : Theme.borderSubtle)
+                                                    border.width: 1
+                                                    Behavior on color { ColorAnimation { duration: 140 } }
+                                                    Behavior on border.color { ColorAnimation { duration: 140 } }
+
+                                                    // Mini wireframe preview
+                                                    Rectangle {
+                                                        id: wireBox
+                                                        x: 10
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 80
+                                                        height: 54
+                                                        radius: 6
+                                                        color: Theme.surface
+                                                        border.color: llCard.act ? Theme.accentSoft : Theme.borderSubtle
+                                                        border.width: 1
+                                                        clip: true
+
+                                                        readonly property color hiCol: llCard.act ? Theme.accentHi : Theme.fgMuted
+                                                        readonly property color blkCol: llCard.act ? Theme.accentSoft : Theme.border
+
+                                                        // 1. Swiss Hairline silhouette
+                                                        Item {
+                                                            anchors.fill: parent
+                                                            anchors.margins: 4
+                                                            visible: llCard.modelData.id === "swiss"
+                                                            Rectangle {
+                                                                anchors.fill: parent
+                                                                radius: 3
+                                                                color: "transparent"
+                                                                border.color: wireBox.blkCol
+                                                                border.width: 1
+                                                                Rectangle { x: 0; y: 7; width: parent.width; height: 1; color: wireBox.blkCol }
+                                                                Rectangle { x: 40; y: 7; width: 1; height: parent.height - 7; color: wireBox.blkCol }
+                                                                Rectangle { x: 11; y: 12; width: 18; height: 5; radius: 1.5; color: wireBox.hiCol }
+                                                                Rectangle { x: 15; y: 21; width: 10; height: 10; radius: 5; color: wireBox.hiCol }
+                                                                Rectangle { x: 8; y: 34; width: 24; height: 4; radius: 2; color: wireBox.blkCol }
+                                                                Rectangle { x: 41; y: 21; width: parent.width - 41; height: 1; color: wireBox.blkCol }
+                                                                Rectangle { x: 41; y: 33; width: parent.width - 41; height: 1; color: wireBox.blkCol }
+                                                                Rectangle { x: 56; y: 21; width: 1; height: 12; color: wireBox.blkCol }
+                                                                Rectangle { x: 44; y: 11; width: 14; height: 4; radius: 1.5; color: wireBox.hiCol }
+                                                            }
+                                                        }
+
+                                                        // 2. Open Stage + Docked Right Rail silhouette
+                                                        Item {
+                                                            anchors.fill: parent
+                                                            anchors.margins: 4
+                                                            visible: llCard.modelData.id === "rail"
+                                                            Rectangle { x: 2; y: 2; width: 22; height: 4; radius: 2; color: wireBox.blkCol }
+                                                            Rectangle { x: 14; y: 13; width: 20; height: 5; radius: 1.5; color: wireBox.hiCol }
+                                                            Rectangle { x: 19; y: 22; width: 10; height: 10; radius: 5; color: wireBox.hiCol }
+                                                            Rectangle { x: 11; y: 35; width: 26; height: 4; radius: 2; color: wireBox.blkCol }
+                                                            Rectangle { x: 47; y: 2; width: 23; height: 14; radius: 2.5; color: wireBox.hiCol; opacity: 0.75 }
+                                                            Rectangle { x: 47; y: 18; width: 11; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                            Rectangle { x: 59; y: 18; width: 11; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                            Rectangle { x: 47; y: 32; width: 23; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                        }
+
+                                                        // 3. Landscape 12-Col Split silhouette
+                                                        Item {
+                                                            anchors.fill: parent
+                                                            anchors.margins: 4
+                                                            visible: llCard.modelData.id === "landscape"
+                                                            Rectangle {
+                                                                anchors.fill: parent
+                                                                radius: 3
+                                                                color: "transparent"
+                                                                border.color: wireBox.blkCol
+                                                                border.width: 1
+                                                                Rectangle { x: 5; y: 8; width: 22; height: 7; radius: 2; color: wireBox.hiCol }
+                                                                Rectangle { x: 5; y: 17; width: 16; height: 2.5; radius: 1; color: wireBox.blkCol }
+                                                                Rectangle { x: 46; y: 5; width: 10; height: 10; radius: 5; color: wireBox.hiCol }
+                                                                Rectangle { x: 39; y: 18; width: 24; height: 4; radius: 2; color: wireBox.blkCol }
+                                                                Rectangle { x: 3; y: 26; width: 25; height: 17; radius: 2.5; color: wireBox.hiCol; opacity: 0.75 }
+                                                                Rectangle { x: 30; y: 26; width: 12; height: 17; radius: 2.5; color: wireBox.blkCol }
+                                                                Rectangle { x: 44; y: 26; width: 12; height: 17; radius: 2.5; color: wireBox.blkCol }
+                                                                Rectangle { x: 58; y: 26; width: 11; height: 17; radius: 2.5; color: wireBox.blkCol }
+                                                            }
+                                                        }
+
+                                                        // 4. HUD Perimeter Grid silhouette
+                                                        Item {
+                                                            anchors.fill: parent
+                                                            anchors.margins: 4
+                                                            visible: llCard.modelData.id === "hud"
+                                                            Rectangle { x: 1; y: 1; width: 18; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                            Rectangle { x: 53; y: 1; width: 18; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                            Rectangle { x: 1; y: 33; width: 20; height: 12; radius: 2.5; color: wireBox.hiCol; opacity: 0.75 }
+                                                            Rectangle { x: 53; y: 33; width: 18; height: 12; radius: 2.5; color: wireBox.blkCol }
+                                                            Rectangle { x: 26; y: 10; width: 20; height: 5; radius: 1.5; color: wireBox.hiCol }
+                                                            Rectangle { x: 31; y: 18; width: 10; height: 10; radius: 5; color: wireBox.hiCol }
+                                                            Rectangle { x: 24; y: 31; width: 24; height: 4; radius: 2; color: wireBox.blkCol }
+                                                        }
+                                                    }
+
+                                                    Column {
+                                                        anchors.left: wireBox.right
+                                                        anchors.leftMargin: 12
+                                                        anchors.right: parent.right
+                                                        anchors.rightMargin: 10
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        spacing: 3
+
+                                                        Text {
+                                                            width: parent.width
+                                                            text: llCard.modelData.name
+                                                            color: llCard.act ? Theme.accentHi : Theme.fg
+                                                            font.family: Theme.fontMono
+                                                            font.pixelSize: 12
+                                                            font.bold: true
+                                                            elide: Text.ElideRight
+                                                        }
+
+                                                        Text {
+                                                            width: parent.width
+                                                            text: llCard.modelData.sub
+                                                            color: llCard.act ? Theme.fgMuted : Theme.fgDim
+                                                            font.family: Theme.fontMono
+                                                            font.pixelSize: 10
+                                                            wrapMode: Text.WordWrap
+                                                            maximumLineCount: 2
+                                                            elide: Text.ElideRight
+                                                        }
+                                                    }
+
+                                                    MouseArea {
+                                                        id: llMa
+                                                        anchors.fill: parent
+                                                        hoverEnabled: true
+                                                        cursorShape: Qt.PointingHandCursor
+                                                        onClicked: {
+                                                            Config.lockLayout = llCard.modelData.id
+                                                            Config.save()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                GroupLabel { text: "BACKDROP & APPEARANCE" }
+
+                                SettingCard {
+                                    height: lockBackdropCol.implicitHeight + 28
+
+                                    Column {
+                                        id: lockBackdropCol
+                                        x: 16; y: 14
+                                        width: parent.width - 32
+                                        spacing: 12
+
+                                        Item {
+                                            width: parent.width; height: 34
+                                            Column {
+                                                anchors.left: parent.left
+                                                anchors.right: bdPills.left
+                                                anchors.rightMargin: 12
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 2
+                                                Text { text: "Backdrop Source"; color: Theme.fg; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true }
+                                                Text { text: "Live screen snapshot (grim) or current wallpaper"; color: Theme.fgDim; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                            }
+                                            Row {
+                                                id: bdPills
+                                                anchors.right: parent.right
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 6
+                                                HudPill {
+                                                    text: "Live Blur"
+                                                    active: Config.lockBackdrop === "screen"
+                                                    onClicked: { Config.lockBackdrop = "screen"; Config.save() }
+                                                }
+                                                HudPill {
+                                                    text: "Wallpaper Only"
+                                                    active: Config.lockBackdrop === "wallpaper"
+                                                    onClicked: { Config.lockBackdrop = "wallpaper"; Config.save() }
+                                                }
+                                            }
+                                        }
+
+                                        Hairline {}
+
+                                        Column {
+                                            width: parent.width; spacing: 5
+                                            Item {
+                                                width: parent.width; height: 16
+                                                Text { anchors.left: parent.left; text: "Gaussian Blur"; color: Theme.fg; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                                Text { anchors.right: parent.right; text: Math.round(Config.lockBlur * 100) + "%"; color: Theme.accentHi; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                                            }
+                                            HudSlider {
+                                                width: parent.width
+                                                value: Config.lockBlur
+                                                onMoved: val => { Config.lockBlur = val; Config.saveDebounced() }
+                                            }
+                                        }
+
+                                        Column {
+                                            width: parent.width; spacing: 5
+                                            Item {
+                                                width: parent.width; height: 16
+                                                Text { anchors.left: parent.left; text: "Backdrop Dim"; color: Theme.fg; font.family: Theme.fontMono; font.pixelSize: 11; font.bold: true }
+                                                Text { anchors.right: parent.right; text: Math.round((Config.lockDim / 0.85) * 100) + "%"; color: Theme.accentHi; font.family: Theme.fontMono; font.pixelSize: 10; font.bold: true }
+                                            }
+                                            HudSlider {
+                                                width: parent.width
+                                                value: Config.lockDim / 0.85
+                                                onMoved: val => { Config.lockDim = val * 0.85; Config.saveDebounced() }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                GroupLabel { text: "MODULES & PRIVACY" }
+
+                                SettingCard {
+                                    height: lockPrivacyCol.implicitHeight + 20
+
+                                    Column {
+                                        id: lockPrivacyCol
+                                        x: 16; y: 10
+                                        width: parent.width - 32
+                                        spacing: 4
+
+                                        ToggleRow {
+                                            icon: "\udb81\udf5a"
+                                            title: "Show Media Controls"
+                                            subtitle: "Display album art, track info, and playback buttons while locked"
+                                            checked: Config.lockShowMedia
+                                            onToggled: { Config.lockShowMedia = !Config.lockShowMedia; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb80\udc9a"
+                                            title: "Show Notification Counts"
+                                            subtitle: "Display per-app unread badges without revealing message content"
+                                            checked: Config.lockShowNotifications
+                                            onToggled: { Config.lockShowNotifications = !Config.lockShowNotifications; Config.save() }
+                                        }
+
+                                        Hairline {}
+
+                                        ToggleRow {
+                                            icon: "\udb81\udc25"
+                                            title: "Show Power Actions"
+                                            subtitle: "Display Suspend, Reboot, and Power Off buttons on lock screen"
+                                            checked: Config.lockShowPower
+                                            onToggled: { Config.lockShowPower = !Config.lockShowPower; Config.save() }
+                                        }
+                                    }
+                                }
+
+                                GroupLabel { text: "PREVIEW & TEST" }
+
+                                SettingCard {
+                                    height: lockTestCol.implicitHeight + 24
+
+                                    Column {
+                                        id: lockTestCol
+                                        x: 16; y: 12
+                                        width: parent.width - 32
+                                        spacing: 10
+
+                                        Item {
+                                            width: parent.width; height: 34
+                                            Column {
+                                                anchors.left: parent.left
+                                                anchors.right: lockActionBtns.left
+                                                anchors.rightMargin: 12
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 2
+                                                Text { text: "Test Selected Layout"; color: Theme.fg; font.family: Theme.fontMono; font.pixelSize: 12; font.bold: true }
+                                                Text { text: "Inspect your layout safely without engaging the session lock"; color: Theme.fgDim; font.family: Theme.fontMono; font.pixelSize: 10 }
+                                            }
+                                            Row {
+                                                id: lockActionBtns
+                                                anchors.right: parent.right
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                spacing: 8
+                                                HudPill {
+                                                    prefix: "\udb80\ude08"
+                                                    text: "Safe Preview"
+                                                    accentStyle: true
+                                                    onClicked: ShellState.previewLockScreen(true)
+                                                }
+                                                HudPill {
+                                                    prefix: "\udb80\udf3e"
+                                                    text: "Lock Now"
+                                                    onClicked: ShellState.lockScreen()
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // =====================================================
                             // 7B. WEATHER SECTION
                             // =====================================================
                             Column {
@@ -3080,7 +3442,19 @@ Scope {
                                                         font.family: Theme.fontMono
                                                         font.pixelSize: 12
                                                         clip: true
-                                                        onAccepted: WeatherService.setManualLocation(text)
+                                                        onTextChanged: {
+                                                            if (activeFocus) {
+                                                                WeatherService.searchLocations(text)
+                                                            }
+                                                        }
+                                                        onAccepted: {
+                                                            if (WeatherService.locationSuggestions.length > 0) {
+                                                                WeatherService.selectSuggestion(WeatherService.locationSuggestions[0])
+                                                                focus = false
+                                                            } else {
+                                                                WeatherService.setManualLocation(text)
+                                                            }
+                                                        }
                                                     }
                                                 }
 
@@ -3091,6 +3465,117 @@ Scope {
                                                     text: "Apply"
                                                     accentStyle: true
                                                     onClicked: WeatherService.setManualLocation(weatherLocInput.text)
+                                                }
+                                            }
+
+                                            // Autocomplete suggestions dropdown
+                                            Rectangle {
+                                                id: wSuggestBox
+                                                readonly property bool hasItems: WeatherService.locationSuggestions.length > 0
+                                                visible: WeatherService.searchingLocations || hasItems
+                                                width: parent.width
+                                                height: (WeatherService.searchingLocations && !hasItems)
+                                                    ? 36
+                                                    : Math.min(232, wSuggestCol.implicitHeight + 8)
+                                                radius: 8
+                                                color: Theme.bg
+                                                border.color: Theme.borderSubtle
+                                                border.width: 1
+                                                clip: true
+
+                                                Behavior on height {
+                                                    NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+                                                }
+
+                                                Text {
+                                                    anchors.left: parent.left; anchors.leftMargin: 12
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    visible: WeatherService.searchingLocations && !wSuggestBox.hasItems
+                                                    text: "Searching cities..."
+                                                    color: Theme.fgDim
+                                                    font.family: Theme.fontMono
+                                                    font.pixelSize: 11
+                                                }
+
+                                                Column {
+                                                    id: wSuggestCol
+                                                    width: parent.width
+                                                    padding: 4
+                                                    spacing: 2
+                                                    visible: wSuggestBox.hasItems
+
+                                                    Repeater {
+                                                        model: WeatherService.locationSuggestions
+                                                        delegate: Rectangle {
+                                                            required property var modelData
+                                                            width: wSuggestCol.width - 8
+                                                            height: 36
+                                                            radius: 6
+                                                            color: wSuggMa.containsMouse ? Theme.surfaceAlt : "transparent"
+
+                                                            Row {
+                                                                anchors.fill: parent
+                                                                anchors.leftMargin: 10
+                                                                anchors.rightMargin: 10
+                                                                spacing: 8
+
+                                                                Text {
+                                                                    anchors.verticalCenter: parent.verticalCenter
+                                                                    text: "\udb80\udf4e"
+                                                                    color: wSuggMa.containsMouse ? Theme.accentHi : Theme.fgDim
+                                                                    font.family: Theme.fontMono
+                                                                    font.pixelSize: 13
+                                                                }
+
+                                                                Column {
+                                                                    anchors.verticalCenter: parent.verticalCenter
+                                                                    width: parent.width - 108
+                                                                    spacing: 1
+
+                                                                    Text {
+                                                                        width: parent.width
+                                                                        text: modelData.name || ""
+                                                                        color: Theme.fg
+                                                                        font.family: Theme.fontMono
+                                                                        font.pixelSize: 11
+                                                                        font.bold: true
+                                                                        elide: Text.ElideRight
+                                                                    }
+
+                                                                    Text {
+                                                                        width: parent.width
+                                                                        visible: (modelData.subtitle || "").length > 0
+                                                                        text: modelData.subtitle || ""
+                                                                        color: Theme.fgMuted
+                                                                        font.family: Theme.fontMono
+                                                                        font.pixelSize: 10
+                                                                        elide: Text.ElideRight
+                                                                    }
+                                                                }
+
+                                                                Text {
+                                                                    anchors.verticalCenter: parent.verticalCenter
+                                                                    width: 82
+                                                                    horizontalAlignment: Text.AlignRight
+                                                                    text: modelData.coords || ""
+                                                                    color: Theme.fgDim
+                                                                    font.family: Theme.fontMono
+                                                                    font.pixelSize: 9
+                                                                }
+                                                            }
+
+                                                            MouseArea {
+                                                                id: wSuggMa
+                                                                anchors.fill: parent
+                                                                hoverEnabled: true
+                                                                cursorShape: Qt.PointingHandCursor
+                                                                onClicked: {
+                                                                    WeatherService.selectSuggestion(modelData)
+                                                                    weatherLocInput.focus = false
+                                                                }
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

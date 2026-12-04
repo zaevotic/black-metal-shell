@@ -22,6 +22,9 @@ Singleton {
     property string detectedCoords: ""
     property int    weatherCode: 0
     property string icon: "\udb81\udd95"    // 󰖕 default partly cloudy
+    property var    locationSuggestions: []
+    property bool   searchingLocations: false
+    property string _searchQuery: ""
 
     readonly property string unitSymbol: Config.weatherUnit === "F" ? "°F" : "°C"
     readonly property string tempDisplay: (Config.weatherUnit === "F" ? tempF : tempC) + unitSymbol
@@ -43,10 +46,37 @@ Singleton {
 
     function setManualLocation(loc) {
         const clean = (loc || "").trim()
+        clearSuggestions()
         Config.weatherLocation = clean
         Config.weatherAutoLocation = (clean.length === 0)
         Config.save()
         refresh()
+    }
+
+    function searchLocations(query) {
+        const q = (query || "").trim()
+        if (q.length < 2) {
+            clearSuggestions()
+            return
+        }
+        root._searchQuery = q
+        root.searchingLocations = true
+        locSearchTimer.restart()
+    }
+
+    function clearSuggestions() {
+        locSearchTimer.stop()
+        root.searchingLocations = false
+        root.locationSuggestions = []
+    }
+
+    function selectSuggestion(item) {
+        if (!item) return
+        clearSuggestions()
+        Config.weatherLocation = item.label
+        Config.weatherAutoLocation = false
+        Config.save()
+        root._fetchWttr(item.coords, item.label)
     }
 
     function setAutoLocation(enabled) {
@@ -175,6 +205,70 @@ Singleton {
             if (code !== 0) {
                 root.loading = false
                 root.lastError = "Weather lookup failed (check location or network)"
+            }
+        }
+    }
+
+    // Debounced Open-Meteo city autocomplete
+    Timer {
+        id: locSearchTimer
+        interval: 260
+        repeat: false
+        onTriggered: {
+            const q = root._searchQuery
+            if (q.length < 2) {
+                root.searchingLocations = false
+                root.locationSuggestions = []
+                return
+            }
+            if (locSearchProc.running) locSearchProc.running = false
+            const url = "https://geocoding-api.open-meteo.com/v1/search?name="
+                + encodeURIComponent(q) + "&count=6&language=en&format=json"
+            locSearchProc.command = ["curl", "-fsS", "--max-time", "6", url]
+            locSearchProc.running = true
+        }
+    }
+
+    Process {
+        id: locSearchProc
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.searchingLocations = false
+                const raw = text.trim()
+                if (!raw) {
+                    root.locationSuggestions = []
+                    return
+                }
+                try {
+                    const d = JSON.parse(raw)
+                    const results = Array.isArray(d.results) ? d.results : []
+                    root.locationSuggestions = results.map(r => {
+                        const name = r.name || ""
+                        const admin = r.admin1 || ""
+                        const country = r.country || r.country_code || ""
+                        const subParts = []
+                        if (admin && admin !== name) subParts.push(admin)
+                        if (country) subParts.push(country)
+                        const subtitle = subParts.join(", ")
+                        const label = subtitle ? (name + ", " + subtitle) : name
+                        const coords = Number(r.latitude).toFixed(4) + "," + Number(r.longitude).toFixed(4)
+                        return {
+                            name: name,
+                            subtitle: subtitle,
+                            label: label,
+                            coords: coords
+                        }
+                    })
+                } catch (e) {
+                    root.locationSuggestions = []
+                }
+            }
+        }
+        onExited: code => {
+            if (code !== 0) {
+                root.searchingLocations = false
+                root.locationSuggestions = []
             }
         }
     }

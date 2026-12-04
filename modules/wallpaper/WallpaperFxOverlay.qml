@@ -31,6 +31,26 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     mask: Region {}
 
+    property real fxEnterP: 0.0
+    Behavior on fxEnterP { NumberAnimation { duration: 480; easing.type: Easing.OutCubic } }
+
+    Timer {
+        id: fxEnterTimer
+        interval: 60
+        repeat: false
+        onTriggered: fxWin.fxEnterP = 1.0
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            fxEnterP = 0.0
+            fxEnterTimer.restart()
+        } else {
+            fxEnterTimer.stop()
+            fxEnterP = 0.0
+        }
+    }
+
     readonly property string wpPath: Config.currentWallpaper || ""
     readonly property string wpUrl: wpPath.length > 0 ? ("file://" + wpPath) : ""
     readonly property bool   isGif: wpPath.toLowerCase().endsWith(".gif")
@@ -73,7 +93,10 @@ PanelWindow {
     readonly property bool layersReady: layerBottom.loaded && (topRectClip.visible ? layerTopRect.loaded : layerTopIris.loaded)
 
     onWpUrlChanged: startTransitionTo(wpUrl)
-    Component.onCompleted: curUrl = wpUrl
+    Component.onCompleted: {
+        curUrl = wpUrl
+        if (visible) fxEnterTimer.restart()
+    }
 
     function configureTransition() {
         let t = Config.wallpaperTransition || "fade"
@@ -287,6 +310,7 @@ PanelWindow {
         id: pixelStage
         anchors.fill: parent
         visible: Config.wpFxNeedsPixel && fxWin.curUrl.length > 0
+        opacity: fxWin.fxEnterP
 
         // BOTTOM layer (old wallpaper while revealing, new wallpaper for "outer")
         WpFxLayer {
@@ -452,6 +476,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         visible: Config.wpFxDim > 0.005
+        opacity: fxWin.fxEnterP
         color: Qt.rgba(0.02, 0.02, 0.03, Config.wpFxDim)
         Behavior on color { ColorAnimation { duration: 140 } }
     }
@@ -461,6 +486,7 @@ PanelWindow {
         id: vigCanvas
         anchors.fill: parent
         visible: Config.wpFxVignette > 0.005
+        opacity: fxWin.fxEnterP
         property real strength: Config.wpFxVignette
 
         onWidthChanged: requestPaint()
@@ -490,7 +516,7 @@ PanelWindow {
         id: scanCanvas
         anchors.fill: parent
         visible: Config.wpFxScanlines > 0.005
-        opacity: Math.min(1.0, Config.wpFxScanlines * 1.15)
+        opacity: Math.min(1.0, Config.wpFxScanlines * 1.15) * fxWin.fxEnterP
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()

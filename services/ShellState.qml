@@ -15,6 +15,11 @@ Singleton {
     property bool dashboardOpen: false
     property bool settingsOpen: false
     property bool powerMenuOpen: false
+    property bool lockScreenOpen: false
+    property bool lockPending: false
+    property bool lockPreviewOpen: false
+    property bool _previewReturnSettings: false
+    signal beginLockCapture()
     readonly property bool anyPopupOpen: launcherOpen || wallpaperOpen || controlCenterOpen || dashboardOpen || settingsOpen || powerMenuOpen
 
     // Live OSD state
@@ -39,6 +44,13 @@ Singleton {
         onTriggered: root.osdVisible = false
     }
 
+    Timer {
+        id: lockDelayTimer
+        interval: 280
+        repeat: false
+        onTriggered: root.beginLockCapture()
+    }
+
     function showOsd(kind, value, muted) {
         if (!root._osdArmed || !Config.osdEnabled) return
         root.osdKind = kind
@@ -48,6 +60,37 @@ Singleton {
         osdHideTimer.restart()
     }
 
+    function lockScreen() {
+        if (lockScreenOpen || lockPending) return
+        const hadPopup = anyPopupOpen || lockPreviewOpen
+        _previewReturnSettings = false
+        lockPreviewOpen = false
+        closeAllPopups()
+        lockPending = true
+        lockDelayTimer.interval = hadPopup ? 280 : 15
+        lockDelayTimer.restart()
+    }
+
+    function unlockScreen() {
+        lockDelayTimer.stop()
+        lockPending = false
+        lockScreenOpen = false
+    }
+
+    function previewLockScreen(returnToSettings) {
+        if (lockScreenOpen || lockPending) return
+        _previewReturnSettings = !!returnToSettings
+        closeAllPopups()
+        lockPreviewOpen = true
+    }
+
+    function closeLockPreview() {
+        const ret = _previewReturnSettings
+        _previewReturnSettings = false
+        lockPreviewOpen = false
+        if (ret) settingsOpen = true
+    }
+
     function closeAllPopups() {
         launcherOpen = false
         wallpaperOpen = false
@@ -55,6 +98,7 @@ Singleton {
         dashboardOpen = false
         settingsOpen = false
         powerMenuOpen = false
+        lockPreviewOpen = false
     }
 
     function toggleExclusive(propName) {

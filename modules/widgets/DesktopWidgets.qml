@@ -48,6 +48,47 @@ PanelWindow {
         onTriggered: widgetWin._remapping = false
     }
 
+    property real leftEnterP: 0.0
+    property real rightEnterP: 0.0
+    Behavior on leftEnterP  { NumberAnimation { duration: 540; easing.type: Easing.OutCubic } }
+    Behavior on rightEnterP { NumberAnimation { duration: 540; easing.type: Easing.OutCubic } }
+
+    Timer {
+        id: leftEnterTimer
+        interval: 260
+        repeat: false
+        onTriggered: widgetWin.leftEnterP = 1.0
+    }
+
+    Timer {
+        id: rightEnterTimer
+        interval: 360
+        repeat: false
+        onTriggered: widgetWin.rightEnterP = 1.0
+    }
+
+    readonly property bool widgetsActive: Config.ready && Config.widgetsEnabled
+    onWidgetsActiveChanged: {
+        if (widgetsActive) {
+            leftEnterP = 0.0
+            rightEnterP = 0.0
+            leftEnterTimer.restart()
+            rightEnterTimer.restart()
+        } else {
+            leftEnterTimer.stop()
+            rightEnterTimer.stop()
+            leftEnterP = 0.0
+            rightEnterP = 0.0
+        }
+    }
+
+    Component.onCompleted: {
+        if (widgetsActive) {
+            leftEnterTimer.restart()
+            rightEnterTimer.restart()
+        }
+    }
+
     Connections {
         target: Config
         function onWpFxAnyActiveChanged() {
@@ -175,15 +216,17 @@ PanelWindow {
         Item {
             id: leftWing
             anchors.left: parent.left
+            anchors.leftMargin: -28 * (1.0 - widgetWin.leftEnterP)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: Math.min(490, Math.round(parent.width * 0.37))
+            width: Math.min(540, Math.round(parent.width * 0.39))
+            opacity: widgetWin.leftEnterP
             antialiasing: true
             transform: Rotation {
                 origin.x: 0
                 origin.y: leftWing.height * 0.5
                 axis { x: 0; y: 1; z: 0 }
-                angle: 22
+                angle: 22 + 14 * (1.0 - widgetWin.leftEnterP)
             }
 
         // =============================================================
@@ -249,9 +292,9 @@ PanelWindow {
                 text: greetingWidget.kickerText
                 color: Theme.accentHi
                 font.family: Theme.fontMono
-                font.pixelSize: 12
+                font.pixelSize: 13
                 font.bold: true
-                font.letterSpacing: 2.0
+                font.letterSpacing: 2.2
                 style: Text.Outline
                 styleColor: Qt.rgba(0, 0, 0, 0.55)
             }
@@ -261,7 +304,7 @@ PanelWindow {
                 text: greetingWidget.heroGreeting
                 color: Theme.fg
                 font.family: Theme.fontMono
-                font.pixelSize: 34
+                font.pixelSize: 40
                 font.bold: true
                 wrapMode: Text.WordWrap
                 lineHeight: 1.08
@@ -273,7 +316,7 @@ PanelWindow {
                 text: Qt.formatDate(SystemInfoService.now, "ddd · dd MMM yyyy").toUpperCase() + " · " + SystemInfoService.timeStr
                 color: Theme.fgMuted
                 font.family: Theme.fontMono
-                font.pixelSize: 12
+                font.pixelSize: 13
                 font.letterSpacing: 1.1
                 opacity: 0.88
                 style: Text.Outline
@@ -290,7 +333,7 @@ PanelWindow {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             width: parent.width
-            height: Math.max(400, Math.round(parent.height * 0.65))
+            height: Math.max(440, Math.round(parent.height * 0.67))
 
             // Album art + track header pinned at top of lyrics stage
             Item {
@@ -298,15 +341,15 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                height: 54
+                height: 76
 
                 ClippingRectangle {
                     id: lyrArtBox
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 54
-                    height: 54
-                    radius: 10
+                    width: 76
+                    height: 76
+                    radius: 12
                     color: Theme.surfaceAlt
                     antialiasing: true
 
@@ -327,31 +370,31 @@ PanelWindow {
                         text: "\udb81\udf5a"
                         color: Theme.accentHi
                         font.family: Theme.fontMono
-                        font.pixelSize: 20
+                        font.pixelSize: 26
                     }
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 10
+                        radius: 12
                         color: "transparent"
                         border.color: MediaService.isPlaying ? Theme.accentHi : Theme.borderSubtle
-                        border.width: 1
+                        border.width: 1.5
                     }
                 }
 
                 Column {
                     anchors.left: lyrArtBox.right
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 16
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 3
+                    spacing: 4
 
                     Row {
                         width: parent.width
                         spacing: 7
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 6; height: 6; radius: 3
+                            width: 7; height: 7; radius: 4
                             color: MediaService.isPlaying ? Theme.accentHi : Theme.fgDim
                         }
                         Text {
@@ -359,9 +402,9 @@ PanelWindow {
                             text: MediaService.isPlaying ? "NOW PLAYING" : "PAUSED"
                             color: Theme.accentHi
                             font.family: Theme.fontMono
-                            font.pixelSize: 9
+                            font.pixelSize: 10
                             font.bold: true
-                            font.letterSpacing: 1.3
+                            font.letterSpacing: 1.4
                         }
                     }
 
@@ -370,7 +413,7 @@ PanelWindow {
                         text: MediaService.title
                         color: Theme.fg
                         font.family: Theme.fontMono
-                        font.pixelSize: 15
+                        font.pixelSize: 20
                         font.bold: true
                         elide: Text.ElideRight
                         style: Text.Outline
@@ -383,7 +426,7 @@ PanelWindow {
                         text: MediaService.artist
                         color: Theme.fgMuted
                         font.family: Theme.fontMono
-                        font.pixelSize: 11
+                        font.pixelSize: 13
                         opacity: 0.88
                         elide: Text.ElideRight
                         style: Text.Outline
@@ -399,11 +442,11 @@ PanelWindow {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: lyricHeader.bottom
-                anchors.topMargin: 34
+                anchors.topMargin: 30
                 anchors.bottom: parent.bottom
                 clip: true
                 interactive: false
-                spacing: 16
+                spacing: 18
                 model: LyricsService.lines
                 currentIndex: LyricsService.activeIndex >= 0 ? LyricsService.activeIndex : 0
                 highlightRangeMode: ListView.StrictlyEnforceRange
@@ -446,7 +489,7 @@ PanelWindow {
                         text: lyrRow.modelData.text || ""
                         color: lyrRow.isActive ? Theme.fg : (lyrRow.index < lyrRow.curIdx ? Theme.fgDim : Theme.fgMuted)
                         font.family: Theme.fontMono
-                        font.pixelSize: lyrRow.isActive ? 28 : 17
+                        font.pixelSize: lyrRow.isActive ? 31 : 19
                         font.bold: lyrRow.isActive
                         wrapMode: Text.WordWrap
                         lineHeight: 1.24
@@ -473,7 +516,7 @@ PanelWindow {
                     text: LyricsService.currentLine
                     color: Theme.fg
                     font.family: Theme.fontMono
-                    font.pixelSize: 26
+                    font.pixelSize: 29
                     font.bold: true
                     wrapMode: Text.WordWrap
                     style: Text.Outline
@@ -489,7 +532,7 @@ PanelWindow {
                         text: modelData
                         color: Theme.fgDim
                         font.family: Theme.fontMono
-                        font.pixelSize: 16
+                        font.pixelSize: 18
                         opacity: Math.max(0.22, 0.78 - index * 0.09)
                         wrapMode: Text.WordWrap
                         style: Text.Outline
@@ -506,15 +549,17 @@ PanelWindow {
         Item {
             id: rightWing
             anchors.right: parent.right
+            anchors.rightMargin: -28 * (1.0 - widgetWin.rightEnterP)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: 390
+            opacity: widgetWin.rightEnterP
             antialiasing: true
             transform: Rotation {
                 origin.x: rightWing.width
                 origin.y: rightWing.height * 0.5
                 axis { x: 0; y: 1; z: 0 }
-                angle: -22
+                angle: -22 - 14 * (1.0 - widgetWin.rightEnterP)
             }
 
         // =============================================================

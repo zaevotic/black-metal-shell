@@ -33,11 +33,18 @@ PanelWindow {
     property bool railReady: false
     readonly property bool hiddenByFullscreen: !railReady || NiriService.isFullscreenOnOutput(outputName)
 
-    Component.onCompleted: railReady = true
+    Timer {
+        id: railEnterTimer
+        interval: 90
+        running: true
+        repeat: false
+        onTriggered: barWin.railReady = true
+    }
 
     onHiddenByFullscreenChanged: {
         if (hiddenByFullscreen) {
             trayOpen = false
+            trayMenu.closeMenu()
             hoveredStatusKind = ""
             hideTip()
         }
@@ -47,6 +54,7 @@ PanelWindow {
         target: ShellState
         function onAnyPopupOpenChanged() {
             if (ShellState.anyPopupOpen) {
+                trayMenu.closeMenu()
                 barWin.hoveredStatusKind = ""
                 barWin.hideTip()
             }
@@ -335,8 +343,8 @@ PanelWindow {
         border.color: Theme.borderSubtle
         border.width: 1
 
-        Behavior on x       { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 210; easing.type: Easing.OutCubic } }
+        Behavior on x       { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
         // Subtle vertical matte gradient sheen
         Rectangle {
@@ -1305,14 +1313,18 @@ PanelWindow {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            if (mouse.button === Qt.RightButton) {
+                            if (mouse.button === Qt.RightButton || (trayTile.modelData.onlyMenu && trayTile.modelData.hasMenu)) {
                                 if (trayTile.modelData.hasMenu) {
-                                    const pt = trayTile.mapToItem(railFrame, trayTile.width / 2, trayTile.height)
-                                    trayTile.modelData.display(barWin, railFrame.x + pt.x, railFrame.y + pt.y)
+                                    if (trayMenu.open && trayMenu.menuHandle === trayTile.modelData.menu) {
+                                        trayMenu.closeMenu()
+                                    } else {
+                                        trayMenu.openMenu(trayTile.modelData.menu, trayPopup.x, trayPopup.y, trayPopup.height)
+                                    }
                                 } else {
                                     trayTile.modelData.secondaryActivate()
                                 }
                             } else {
+                                trayMenu.closeMenu()
                                 trayTile.modelData.activate()
                             }
                         }
@@ -1320,6 +1332,11 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    TrayMenu {
+        id: trayMenu
+        screen: barWin.screen
     }
 
     // ==================== INTERACTIVE PER-ICON STATUS MINI HOVER POPUP ====================

@@ -55,6 +55,13 @@ Singleton {
     property bool   widgetSystem: true
     property string widgetBirthday: ""                  // "MM-DD" (e.g. "07-14")
     property string obsidianVaultPath: ""               // empty = auto-detect from Obsidian config
+    property string lockLayout: "swiss"                 // "swiss" | "rail" | "landscape" | "hud"
+    property string lockBackdrop: "screen"              // "screen" | "wallpaper"
+    property real   lockBlur: 0.92                      // 0.0 .. 1.0
+    property real   lockDim: 0.55                       // 0.0 .. 0.85
+    property bool   lockShowMedia: true
+    property bool   lockShowNotifications: true
+    property bool   lockShowPower: true
 
     // Live Wallpaper Overlay / FX settings
     property real   wpFxBlur: 0.0                       // 0.0 .. 1.0
@@ -166,6 +173,13 @@ Singleton {
             widgetSystem: root.widgetSystem,
             widgetBirthday: root.widgetBirthday,
             obsidianVaultPath: root.obsidianVaultPath,
+            lockLayout: root.lockLayout,
+            lockBackdrop: root.lockBackdrop,
+            lockBlur: root.lockBlur,
+            lockDim: root.lockDim,
+            lockShowMedia: root.lockShowMedia,
+            lockShowNotifications: root.lockShowNotifications,
+            lockShowPower: root.lockShowPower,
             wpFxBlur: root.wpFxBlur,
             wpFxDim: root.wpFxDim,
             wpFxContrast: root.wpFxContrast,
@@ -238,6 +252,17 @@ Singleton {
                 if (d.widgetSystem !== undefined) root.widgetSystem = !!d.widgetSystem
                 if (d.widgetBirthday !== undefined) root.widgetBirthday = String(d.widgetBirthday)
                 if (d.obsidianVaultPath !== undefined) root.obsidianVaultPath = root.expandPath(String(d.obsidianVaultPath))
+                if (d.lockLayout === "swiss" || d.lockLayout === "rail" || d.lockLayout === "landscape" || d.lockLayout === "hud") {
+                    root.lockLayout = d.lockLayout
+                }
+                if (d.lockBackdrop === "wallpaper" || d.lockBackdrop === "screen") {
+                    root.lockBackdrop = d.lockBackdrop
+                }
+                if (d.lockBlur !== undefined) root.lockBlur = Math.max(0, Math.min(1, Number(d.lockBlur) || 0))
+                if (d.lockDim !== undefined) root.lockDim = Math.max(0, Math.min(0.85, Number(d.lockDim) || 0))
+                if (d.lockShowMedia !== undefined) root.lockShowMedia = !!d.lockShowMedia
+                if (d.lockShowNotifications !== undefined) root.lockShowNotifications = !!d.lockShowNotifications
+                if (d.lockShowPower !== undefined) root.lockShowPower = !!d.lockShowPower
                 if (d.wpFxBlur !== undefined) root.wpFxBlur = Math.max(0, Math.min(1, Number(d.wpFxBlur) || 0))
                 if (d.wpFxDim !== undefined) root.wpFxDim = Math.max(0, Math.min(0.85, Number(d.wpFxDim) || 0))
                 if (d.wpFxContrast !== undefined) root.wpFxContrast = Math.max(-0.5, Math.min(0.8, Number(d.wpFxContrast) || 0))

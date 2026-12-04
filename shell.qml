@@ -16,6 +16,7 @@ import qs.modules.notifications
 import qs.modules.settings
 import qs.modules.power
 import qs.modules.widgets
+import qs.modules.lockscreen
 
 ShellRoot {
     id: root
@@ -86,6 +87,7 @@ ShellRoot {
     ControlCenter {}
     SettingsWindow {}
     PowerMenu {}
+    LockScreen {}
 
     // ------------------------------------------------------------------
     // IPC Handlers — trigger from ~/.config/niri/config.kdl via:
@@ -214,5 +216,13 @@ ShellRoot {
     IpcHandler {
         target: "shell"
         function closeAll(): void { ShellState.closeAllPopups() }
+    }
+
+    IpcHandler {
+        target: "lock"
+        function lock(): void   { ShellState.lockScreen() }
+        function toggle(): void {
+            if (!ShellState.lockScreenOpen) ShellState.lockScreen()
+        }
     }
 }
